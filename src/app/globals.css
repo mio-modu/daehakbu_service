@@ -1,0 +1,246 @@
+@import "tailwindcss";
+
+/* ═══════════════════════════════════════════════════════════════════
+   T16 · 종이 · 먹 · 활자 — "기록의 무게"
+
+   색은 **여기에만** 있습니다. 코드에 색을 직접 적지 마십시오.
+
+   카탈로그 팔레트에서 한 단계 눌러 썼습니다. 이유는 유형 지시문에
+   적혀 있습니다 — "크림+세리프+테라코타 조합은 피하고 색을 한 단계 어둡게".
+   그 조합이 지금 AI 가 기본값으로 뱉는 룩이고, 그대로 쓰면 유형이 아니라
+   기본값이 됩니다. 눌러 쓴 뒤 대비를 다시 재서 전부 4.5 를 넘겼습니다.
+
+   역할과 비율은 바꾸지 않습니다.
+     accent  화면의 10% 이하    accent2  5% 이하
+   ═══════════════════════════════════════════════════════════════════ */
+@theme {
+  /* ── 색 일곱 ───────────────────────────────────────────────── */
+  --color-bg: #dfd4be;          /* 종이 바탕 */
+  --color-surface: #f2eadb;      /* 올려놓은 종이 */
+  --color-ink: #221d16;          /* 먹. 바탕 위 본문 — 대비 11.5 */
+  --color-surface-ink: #221d16;  /* 서피스 위 본문 — 대비 14.2 */
+  --color-muted: #635847;        /* 보조 글자 — 대비 4.8 */
+  --color-accent: #7a2e20;       /* 주사(朱砂). 대비 6.4 — 글자에 써도 읽힙니다 */
+  --color-accent2: #3c4a33;      /* 송연(松煙). 대비 6.4 */
+
+  /* 선·장식 **전용**. 글자에 쓰지 마십시오 — 대비가 모자랍니다.
+     심방 앱에서 이걸 글자에 써서 대비 3.03 으로 한 번 걸렸습니다. */
+  --color-faint: #c9bca2;
+
+  /* ── 글자 ──────────────────────────────────────────────────── */
+  /* 디스플레이는 명조, 본문은 산세로. 이 대비가 T16 의 뼈대입니다. */
+  --font-display: "Gowun Batang", "Nanum Myeongjo", serif;
+  --font-body: "Pretendard Variable", Pretendard, -apple-system, system-ui, sans-serif;
+
+  /* 1.333 비율. 손으로 고른 숫자가 아니라 한 단계씩 곱한 것입니다. */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.333rem;
+  --text-lg: 1.777rem;
+  --text-xl: 2.369rem;
+  --text-2xl: 3.157rem;
+  --text-3xl: 4.209rem;
+  --text-4xl: 5.61rem;   /* 프로젝터 전용 */
+
+  /* 행간 1.9. 종이처럼 읽히게 하는 가장 큰 한 가지입니다. */
+  --leading-paper: 1.9;
+
+  /* ── 깊이 ──────────────────────────────────────────────────── */
+  /* T16 은 **2겹**(종이 / 오브젝트)에 **측광 그림자 하나**입니다.
+     확산광 금지. 단계를 늘리지 마십시오 — 늘리는 순간 무광 3D 가 됩니다. */
+  --shadow-paper: 3px 12px 28px -10px rgb(34 29 22 / 0.3);
+  /* 종이 자체의 얇은 들림. 그림자가 아니라 종이 두께입니다. */
+  --shadow-edge: 0 1px 0 rgb(255 252 245 / 0.7) inset,
+                 0 -1px 0 rgb(34 29 22 / 0.07) inset;
+
+  --radius-paper: 2px;   /* 종이는 둥글지 않습니다 */
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   종이 결 — 사진 필터가 아니라 실제 섬유 질감입니다.
+   유형의 안티패턴 첫 줄이 "텍스처를 사진 필터로만 얹음(물성 없음)" 입니다.
+   feTurbulence 로 결을 만들고 한 방향으로 늘려 섬유 방향을 줍니다.
+   ═══════════════════════════════════════════════════════════════════ */
+@layer base {
+  :root {
+    color-scheme: light;   /* 다크모드를 만들지 않습니다. 종이는 어둡지 않습니다 */
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-weight: 350;
+    line-height: var(--leading-paper);
+    /* 결 + 아주 약한 얼룩. 둘을 겹쳐야 종이로 보입니다.
+       불투명도를 올리지 마십시오 — 가독성이 먼저 무너집니다(안티패턴 3). */
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9 0.04' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.13 0 0 0 0 0.11 0 0 0 0 0.08 0 0 0 0.055 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23f)'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.3 0 0 0 0 0.22 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23g)'/%3E%3C/svg%3E");
+    background-repeat: repeat, repeat;
+  }
+
+  /* 명조로 뽑는 것은 디스플레이뿐입니다. 본문까지 명조로 두면
+     "크림+세리프" 기본 조합이 되고 길게 읽기 어려워집니다. */
+  .명조 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   종이 한 장 — 깊이의 두 번째 겹입니다.
+   ═══════════════════════════════════════════════════════════════════ */
+@layer components {
+  .종이 {
+    background-color: var(--color-surface);
+    border-radius: var(--radius-paper);
+    box-shadow: var(--shadow-paper), var(--shadow-edge);
+    /* 측광이 왼쪽 위에서 옵니다. 그래서 왼쪽 위가 밝고 오른쪽 아래가 어둡습니다.
+       이 한 줄이 "확산광 금지"를 지키는 자리입니다. */
+    background-image: linear-gradient(
+      148deg,
+      rgb(255 253 248 / 0.85) 0%,
+      rgb(255 253 248 / 0) 42%,
+      rgb(34 29 22 / 0.035) 100%
+    );
+  }
+
+  /* 먹으로 그은 선. 자 대고 그은 선이 아니라 붓끝이 들리는 선입니다. */
+  .먹선 {
+    height: 2px;
+    border: 0;
+    background: linear-gradient(
+      90deg,
+      var(--color-ink) 0%,
+      var(--color-ink) 62%,
+      color-mix(in srgb, var(--color-ink) 45%, transparent) 86%,
+      transparent 100%
+    );
+  }
+
+  /* 글을 적는 칸. 테두리 상자가 아니라 **괘선 한 줄** 입니다.
+     상자는 숙제처럼 보이고, 괘선은 공책처럼 보입니다. */
+  .괘선칸 {
+    background: transparent;
+    border: 0;
+    border-bottom: 1.5px solid var(--color-faint);
+    border-radius: 0;
+    padding: 0.5rem 0.125rem;
+    width: 100%;
+    color: var(--color-surface-ink);
+    font-family: var(--font-body);
+    line-height: var(--leading-paper);
+    resize: none;
+    transition: border-color 0.9s ease-out;
+  }
+  .괘선칸::placeholder {
+    color: var(--color-muted);
+    opacity: 0.75;
+  }
+  .괘선칸:focus {
+    outline: none;
+    border-bottom-color: var(--color-accent);
+  }
+  /* 키보드로 다니는 사람에게는 테두리가 보여야 합니다. */
+  .괘선칸:focus-visible {
+    box-shadow: 0 2px 0 0 var(--color-accent);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   모션 — "종이에 잉크가 스미는 속도"
+   유형이 금지한 것: 슬라이드 · 바운스 · 빠른 stagger · 패럴랙스 · 회전.
+   하나도 쓰지 않았습니다. 여기 있는 것은 fade 와 스밈 리빌 둘뿐입니다.
+   ═══════════════════════════════════════════════════════════════════ */
+/* 마스크 셈이 까다롭습니다. 한 번 틀려서 **글자가 통째로 안 보였습니다.**
+   배경 위치의 퍼센트는 "이미지의 P% 를 상자의 P% 에 맞춘다"는 뜻이라,
+   이미지가 상자보다 클 때 0% 는 위쪽 끝, 100% 는 아래쪽 끝입니다.
+   이미지 높이를 200% 로 두고 아래 절반을 꽉 찬 검정으로 만든 다음,
+   위치를 0% → 100% 로 옮기면 검정이 아래에서 위로 차오릅니다.
+   **끝났을 때 아래 절반(= 꽉 찬 검정)이 보여야** 글자가 온전히 남습니다. */
+@keyframes 스밈 {
+  from {
+    opacity: 0;
+    -webkit-mask-position: 0 0%;
+    mask-position: 0 0%;
+  }
+  to {
+    opacity: 1;
+    -webkit-mask-position: 0 100%;
+    mask-position: 0 100%;
+  }
+}
+
+@keyframes 느린등장 {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* 아래에서 위로 스미는 리빌. 1.1s · ease-in-out — 명시값 그대로입니다. */
+.스밈 {
+  animation: 스밈 1.1s ease-in-out both;
+  /* 아래 절반은 꽉 찬 검정, 위로 가며 사라집니다. (to top 의 0% 는 아래쪽 끝입니다) */
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 50%, transparent 72%);
+  mask-image: linear-gradient(to top, #000 0%, #000 50%, transparent 72%);
+  -webkit-mask-size: 100% 200%;
+  mask-size: 100% 200%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* 글자는 아주 느린 fade. 0.9s · ease-out — 명시값 그대로입니다. */
+.느린등장 { animation: 느린등장 0.9s ease-out both; }
+.늦게1 { animation-delay: 0.18s; }
+.늦게2 { animation-delay: 0.36s; }
+.늦게3 { animation-delay: 0.54s; }
+
+/* 90초를 **숫자 없이** 알려 주는 선. 먹이 천천히 번져 나가는 속도입니다.
+   숫자를 띄우지 않는 까닭: 남은 시간이 보이면 숙제가 됩니다. 이 선은
+   끝까지 가도 아무 말도 하지 않고 그냥 멈춥니다. 막지도 않습니다. */
+@keyframes 잉크차오름 {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+.잉크선 {
+  transform-origin: left center;
+  animation: 잉크차오름 120s linear both;
+}
+
+/* 먹이 번지는 한 번. 올리고 나서 한 번만 돕니다. 반복하지 않습니다. */
+@keyframes 번짐 {
+  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent) 55%, transparent); }
+  100% { box-shadow: 0 0 0 1.6rem color-mix(in srgb, var(--color-accent) 0%, transparent); }
+}
+.번짐 { animation: 번짐 1.1s ease-out 1 both; }
+
+@media (prefers-reduced-motion: reduce) {
+  /* 무한 루프는 애초에 없습니다. 진입 모션만 opacity 전환으로 남깁니다. */
+  .스밈 {
+    animation: 느린등장 0.3s ease-out both;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .느린등장 { animation-duration: 0.3s; }
+  .늦게1, .늦게2, .늦게3 { animation-delay: 0s; }
+  .번짐 { animation: none; }
+  .잉크선 { animation: none; transform: scaleX(1); opacity: 0.35; }
+  .괘선칸 { transition: none; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   인쇄 — 넘기기 문서와 순모임 유인물. 질감과 그림자를 전부 끕니다.
+   ═══════════════════════════════════════════════════════════════════ */
+@media print {
+  body { background: #fff; background-image: none; color: #000; }
+  .종이 { box-shadow: none; background-image: none; border: 1px solid #ccc; }
+  .안찍음 { display: none !important; }
+  .스밈, .느린등장, .번짐 { animation: none !important; }
+}
